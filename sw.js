@@ -1,9 +1,10 @@
-const CACHE_NAME = "accordatore-v36";
+const CACHE_NAME = "accordatore-v37";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=36",
+  "./styles.css?v=37",
   "./app.js?v=36",
+  "./display.js?v=37",
   "./manifest.webmanifest",
   "./assets/icon.svg",
   "./assets/icon-180.png",

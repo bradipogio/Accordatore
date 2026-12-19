@@ -10,7 +10,7 @@
       name="description"
       content="Accordatore web cromatico con preset per chitarra, basso e ukulele."
     />
-    <meta name="theme-color" content="#ffe94f" />
+    <meta name="theme-color" content="#101419" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Accordatore" />
@@ -19,153 +19,128 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
-    <link rel="stylesheet" href="styles.css?v=36" />
+    <link rel="stylesheet" href="styles.css?v=37" />
   </head>
   <body>
-    <main class="app-shell">
-      <section class="tuner-section" aria-labelledby="app-title">
-        <header class="app-header">
-          <div class="brand-block">
-            <span class="eyebrow">Accordatore cromatico</span>
-            <h1 id="app-title">Accordatore</h1>
-          </div>
-          <button
-            id="startButton"
-            class="primary-button mic-button"
-            type="button"
-            aria-label="Avvia microfono"
-            aria-pressed="false"
-            title="Avvia microfono"
-          >
-            <span class="mic-icon" aria-hidden="true"></span>
-            <span id="micButtonLabel">Avvia</span>
-          </button>
-        </header>
-
-        <div class="controls-strip" aria-label="Impostazioni accordatore">
-          <label class="control-field" for="tuningSelect">
-            <span>Strumento</span>
-            <select id="tuningSelect">
-              <option value="chromatic">Cromatico</option>
-              <option value="guitar" selected>Chitarra</option>
-              <option value="bass">Basso</option>
-              <option value="ukulele">Ukulele</option>
-            </select>
-          </label>
-          <label class="control-field" for="skinSelect">
-            <span>Aspetto</span>
-            <select id="skinSelect">
-              <option value="brutal" selected>Brutal</option>
-              <option value="neon">Neon</option>
-              <option value="pixel">Pixel</option>
-            </select>
-          </label>
-          <label class="control-field" for="referencePitch">
-            <span>La (Hz)</span>
-            <input
-              id="referencePitch"
-              type="number"
-              min="400"
-              max="480"
-              step="1"
-              value="440"
-              inputmode="numeric"
-            />
-          </label>
+    <main>
+      <header>
+        <h1>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M3 14v4m6-10v16m7-21v26m7-19v12m6-8v4" />
+          </svg>
+          Accordatore
+        </h1>
+        <div class="select-wrap">
+          <select id="tuningSelect" aria-label="Strumento">
+            <option value="chromatic">Cromatico</option>
+            <option value="guitar" selected>Chitarra</option>
+            <option value="bass">Basso</option>
+            <option value="ukulele">Ukulele</option>
+          </select>
         </div>
+        <button id="settingsButton" class="icon" aria-label="Impostazioni" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h3m6 0h9M3 17h9m6 0h3" />
+            <circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" />
+          </svg>
+        </button>
+      </header>
 
-        <div id="signalRow" class="signal-row" aria-label="Stato e livello del segnale">
-          <div class="status-summary">
-            <span id="statusDot" class="status-dot" aria-hidden="true"></span>
-            <div>
-              <span class="status-label">Microfono</span>
-              <strong id="statusText">Pronto</strong>
-            </div>
-          </div>
-          <div class="level-summary">
-            <span class="status-label">Livello ingresso</span>
-            <div
-              id="signalMeter"
-              class="signal-meter"
-              role="meter"
-              aria-label="Livello del segnale"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-            >
-              <div id="signalFill" class="signal-fill"></div>
-            </div>
-          </div>
-          <strong id="signalText" class="guidance-chip" aria-live="polite">In attesa</strong>
-        </div>
-
-        <section class="tuner-panel" aria-label="Indicatore di accordatura">
+      <section id="signalRow" aria-label="Intonazione">
+        <div class="instrument">
+          <svg id="scale" viewBox="0 0 520 259" aria-hidden="true">
+            <g id="ticks"></g>
+            <g id="needle" visibility="hidden">
+              <path d="M260 34v68" />
+              <circle cx="260" cy="104" r="5" />
+            </g>
+          </svg>
+          <canvas id="intonationCanvas" width="900" height="620"
+            aria-label="Andamento dell’intonazione in centesimi di semitono" hidden></canvas>
           <div class="readout">
-            <span id="readoutLabel" class="readout-label">Nota rilevata</span>
-            <button
-              id="autoModeButton"
-              class="target-mode-button"
-              type="button"
-              aria-label="Usa la selezione automatica della corda"
-              aria-pressed="true"
-              title="Usa la selezione automatica della corda"
-            >
-              <span class="auto-indicator" aria-hidden="true"></span>
-              Auto
-            </button>
-            <div class="readout-values">
-              <p id="noteName" class="note-name is-placeholder">—</p>
-              <p id="frequencyValue" class="frequency-value">— Hz</p>
+            <span class="sr-only" id="readoutLabel"></span>
+            <div class="note">
+              <svg id="fork" viewBox="0 0 128 112" aria-hidden="true">
+                <path class="waves" d="M30 21q-10 14 0 28m-11-37q-17 23 0 46m79-37q10 14 0 28m11-37q17 23 0 46" />
+                <path d="M46 9v38a18 18 0 0 0 36 0V9M64 65v31" />
+                <circle cx="64" cy="99" r="5" />
+              </svg>
+              <span id="noteName" class="is-placeholder">—</span>
+              <span id="manualNote" hidden></span>
             </div>
-            <p id="targetHint" class="readout-hint">Tocca una corda per bloccarla</p>
+            <div class="values">
+              <span id="frequencyValue"></span>
+              <span id="noteCue"></span>
+              <button id="calibration" aria-haspopup="dialog" title="Cambia il La di riferimento"></button>
+            </div>
           </div>
-
-          <section class="headstock-stage" aria-label="Grafico e paletta delle note">
-            <div class="graph-labels" aria-hidden="true">
-              <span>Calante</span>
-              <strong>Accordata</strong>
-              <span>Crescente</span>
-            </div>
-            <canvas
-              id="intonationCanvas"
-              class="intonation-canvas"
-              width="900"
-              height="620"
-              aria-label="Grafico dello scostamento in centesimi nel tempo"
-            ></canvas>
-            <span id="noteCue" hidden>—</span>
-            <div class="headstock-wrap">
-              <div class="headstock-art" aria-hidden="true">
-                <svg class="headstock-svg" viewBox="0 0 188 292" focusable="false">
-                  <g class="headstock-fill">
-                    <rect class="peg-top" x="0" y="66" width="57" height="24" rx="12"></rect>
-                    <rect class="peg-middle" x="0" y="122" width="57" height="24" rx="12"></rect>
-                    <rect class="peg-bottom" x="0" y="178" width="57" height="24" rx="12"></rect>
-                    <rect class="peg-top" x="131" y="66" width="57" height="24" rx="12"></rect>
-                    <rect class="peg-middle" x="131" y="122" width="57" height="24" rx="12"></rect>
-                    <rect class="peg-bottom" x="131" y="178" width="57" height="24" rx="12"></rect>
-                    <rect x="68" y="226" width="52" height="66"></rect>
-                    <path
-                      d="M94 0C83 0 77 8 74 19C62 17 50 22 42 32L35 186C35 199 47 213 56 224L66 250H122L132 224C141 213 153 199 153 186L146 32C138 22 126 17 114 19C111 8 105 0 94 0Z"
-                    ></path>
-                  </g>
-                  <g class="headstock-ports">
-                    <circle class="peg-top" cx="74" cy="78" r="11"></circle>
-                    <circle class="peg-middle" cx="74" cy="134" r="11"></circle>
-                    <circle class="peg-bottom" cx="74" cy="190" r="11"></circle>
-                    <circle class="peg-top" cx="114" cy="78" r="11"></circle>
-                    <circle class="peg-middle" cx="114" cy="134" r="11"></circle>
-                    <circle class="peg-bottom" cx="114" cy="190" r="11"></circle>
-                  </g>
-                </svg>
-              </div>
-              <div id="stringList" class="string-list"></div>
-            </div>
-          </section>
-        </section>
+        </div>
+        <div class="message" aria-live="polite" aria-atomic="true">
+          <span id="statusDot" hidden></span>
+          <span id="statusText"></span>
+          <span id="signalText"></span>
+        </div>
       </section>
+
+      <section class="headstock-stage" aria-label="Selezione della corda">
+        <button id="autoModeButton" aria-label="Selezione automatica della corda"
+          aria-pressed="true" title="Selezione automatica">Auto</button>
+        <div id="stringList"></div>
+        <span id="targetHint" class="sr-only"></span>
+      </section>
+
+      <div class="actions">
+        <button id="startButton" aria-label="Avvia microfono" aria-pressed="false">
+          <svg class="mic" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="13" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6" />
+          </svg>
+          <svg class="pause" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14m8-14v14" />
+          </svg>
+          <span id="micButtonLabel">Avvia</span>
+          <span id="signalMeter" role="meter" aria-label="Livello del microfono"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="signalFill"></span>
+          </span>
+        </button>
+      </div>
     </main>
 
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2 id="settingsTitle">Impostazioni</h2>
+          <button class="icon" aria-label="Chiudi impostazioni" autofocus>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+          </button>
+        </div>
+        <label>La di riferimento
+          <span class="pitch">
+            <input id="referencePitch" type="number" min="400" max="480" step="1"
+              value="440" inputmode="numeric" aria-label="La di riferimento in Hz" /> Hz
+          </span>
+        </label>
+        <label>Indicatore
+          <span class="select-wrap">
+            <select id="meterType">
+              <option value="dial">Quadrante</option>
+              <option value="history">Grafico</option>
+            </select>
+          </span>
+        </label>
+        <label>Aspetto
+          <span class="select-wrap">
+            <select id="skinSelect">
+              <option value="brutal">Scuro</option>
+              <option value="neon">Neon</option>
+              <option value="pixel">Chiaro</option>
+            </select>
+          </span>
+        </label>
+      </form>
+    </dialog>
     <script src="app.js?v=36"></script>
+    <script src="display.js?v=37"></script>
   </body>
 </html>

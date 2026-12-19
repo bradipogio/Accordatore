@@ -40,11 +40,10 @@ Su iPhone il microfono funziona correttamente solo da un contesto sicuro, quindi
 
 - Rilevamento frequenza in tempo reale con Web Audio API.
 - Test sintetico su note basse e medie per ridurre regressioni nel motore audio.
-- Grafico verticale dell'intonazione nel tempo, con pause vuote quando non c'è segnale.
-- Valore dei centesimi vicino al punto rilevato.
-- Paletta centrale sovrapposta al grafico, con note in italiano e corda evidenziata dopo una breve conferma del rilevamento.
-- Selezione automatica della corda oppure blocco manuale toccando una meccanica sulla paletta.
-- Risposta adattiva: rapida durante le correzioni ampie e piu stabile vicino all'accordatura.
-- Letture non piu valide rimosse automaticamente dopo una breve pausa del segnale.
-- Skin UI selezionabile: Brutal, Neon o Pixel.
-- Calibrazione del La centrale tra 400 e 480 Hz.
+- Quadrante da −50 a +50 cent con nota, frequenza e indicazione di correzione.
+- Grafico verticale dell'intonazione nel tempo disponibile in Impostazioni → Indicatore.
+- Selezione automatica della corda o blocco manuale toccando il nome della nota. Per sbloccarla, tocca di nuovo la corda o scegli Auto.
+- Risposta adattiva, rapida durante le correzioni ampie e più stabile vicino all'accordatura.
+- Letture non più valide rimosse automaticamente dopo una breve pausa del segnale.
+- Aspetto scuro, neon o chiaro.
+- Calibrazione del La centrale tra 400 e 480 Hz dalle impostazioni o toccando il valore sotto il diapason.
